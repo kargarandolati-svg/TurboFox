@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyName>caffero-TurboFox</AssemblyName>
+    <RootNamespace>CafferoTurboFox</RootNamespace>
+    <Version>1.0.0</Version>
+    <Product>caffero TurboFox</Product>
+    <Company>caffero</Company>
+    <Description>caffero TurboFox web browser</Description>
+    <ApplicationIcon>assets\TurboFox.ico</ApplicationIcon>
+    <!-- Precompiled code starts faster; only applies when publishing for a runtime (win-x64). -->
+    <PublishReadyToRun Condition="'$(RuntimeIdentifier)' != ''">true</PublishReadyToRun>
+  </PropertyGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="UpdateManifestUrl" Value="$(UpdateManifestUrl)" />
+    <EmbeddedResource Include="lib\Readability.js" LogicalName="Readability.js" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
+  </ItemGroup>
+</Project>
