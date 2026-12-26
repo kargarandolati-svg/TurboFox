@@ -1,0 +1,38 @@
+name: build
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Put files into folders
+        shell: pwsh
+        run: |
+          $map = @{
+            assets    = 'TurboFox.ico'
+            installer = 'TurboFox.iss'
+            lib       = 'Readability.js', 'Readability-LICENSE.md'
+            tools     = 'Measure-Browsers.ps1', 'Sign.ps1', 'Test-Release.ps1'
+          }
+          $missing = @()
+          foreach ($folder in $map.Keys) {
+            New-Item -ItemType Directory -Force $folder | Out-Null
+            foreach ($file in $map[$folder]) {
+              if (Test-Path $file) { Move-Item $file $folder -Force }
+              if (-not (Test-Path "$folder/$file")) { $missing += $file }
+            }
+          }
+          if ($missing) { throw "Missing files: $($missing -join ', ')" }
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: choco install innosetup -y
+      - run: ./build-installer.ps1
+        shell: pwsh
+        env:
+          CTF_REPO: ${{ github.repository }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TurboFox-installer
+          path: dist/
